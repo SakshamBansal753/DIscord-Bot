@@ -1,0 +1,32 @@
+# Environment and secrets (NEVER commit .env)
+.env
+.env.*
+!.env.example
+
+# Python virtual environments, caches & packaging
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+
+# Logs, local databases & temporary media/recordings
+logs/
+*.log
+*.sqlite3
+*.db
+recordings/
+*.wav
+*.mp3
+*.ogg
+*.pcm
+
+# IDE / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
