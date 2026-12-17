@@ -2,7 +2,7 @@
 
 **Discord Lab** is a modular, AI-powered assistant built to operate natively inside Discord. It combines conversational AI, deterministic tool routing, and upcoming specialized domain engines (SymPy/NumPy mathematics, server-isolated memory, gaming intelligence, financial research, and consent-based voice transcription & meeting notes) behind Discord slash commands.
 
-> **Current Version:** `0.2.0` (**Phase 2 Complete** — AI Orchestrator, Tool Routing & Multi-Provider Fallback)
+> **Current Version:** `0.3.0` (**Phase 3 Complete** — Deterministic SymPy/NumPy Mathematics & Application Scope Guard)
 
 ---
 
@@ -270,7 +270,7 @@ Current suite coverage (**21 tests** across `tests/test_phase1.py` and `tests/te
 
 - [x] **Phase 1:** Project structure, environment configuration, secret-redacting logging, LLM provider abstraction, Discord bot initialization, and `/ask`, `/ping`, `/help`
 - [x] **Phase 2:** AI orchestrator (`AIOrchestrator`), `ToolRegistry`, built-in starter tools, and multi-provider `FallbackLLMProvider`
-- [ ] **Phase 3:** Mathematics module (`/math` — SymPy symbolic algebra & calculus, NumPy linear algebra & stats, unit conversions, step-by-step explanations, graphing)
+- [x] **Phase 3:** Mathematics module (`/math` + `math_*` tools — SymPy symbolic algebra & calculus, NumPy linear algebra & stats, unit conversions, Matplotlib graphing, plus `ScopeGuard` for domain-only responses)
 - [ ] **Phase 4:** Conversation memory & PostgreSQL persistence (server-isolated context, configurable history, retention & deletion controls)
 - [ ] **Phase 5:** Gaming assistant (`/game` — budget/hardware/platform recommendations, comparisons, mechanics, builds & loadouts)
 - [ ] **Phase 6:** Stock & financial intelligence (`/stock` — real market data with timestamps/freshness, ratios, historical trends, watchlists, risk analysis)

@@ -10,6 +10,7 @@ from discord.ext import commands
 
 from discord_lab.config import Settings
 from discord_lab.llm.base import LLMProvider
+from discord_lab.modules.math_assistant.tools import register_math_tools
 from discord_lab.orchestrator import (
     AIOrchestrator,
     ToolRegistry,
@@ -21,6 +22,7 @@ logger = logging.getLogger(__name__)
 INITIAL_COGS = (
     "discord_lab.cogs.ask",
     "discord_lab.cogs.general",
+    "discord_lab.cogs.math",
 )
 
 
@@ -49,6 +51,7 @@ class DiscordLabBot(commands.Bot):
         if tool_registry is None:
             tool_registry = ToolRegistry()
             register_builtin_tools(tool_registry)
+            register_math_tools(tool_registry)
         self.tool_registry = tool_registry
 
         self.orchestrator = orchestrator or AIOrchestrator(

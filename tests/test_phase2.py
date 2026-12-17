@@ -73,8 +73,9 @@ class TestFallbackConfigAndRedaction(unittest.TestCase):
                 "LLM_FALLBACK_1_MODEL": "gemini-2.5-flash",
             }
         )
+        from pathlib import Path
         with patch.dict(os.environ, env, clear=True):
-            settings = load_settings()
+            settings = load_settings(dotenv_path=Path("nonexistent.env"))
 
         providers = settings.llm_providers()
         self.assertEqual(len(providers), 2)
@@ -83,11 +84,12 @@ class TestFallbackConfigAndRedaction(unittest.TestCase):
         self.assertIn("AIzaSyTestKeyValue1234567890", settings.secret_values())
 
     def test_partial_fallback_raises_config_error(self) -> None:
+        from pathlib import Path
         env = self._base_env()
         env["LLM_FALLBACK_1_BASE_URL"] = "https://openrouter.ai/api/v1"
         with patch.dict(os.environ, env, clear=True):
             with self.assertRaises(ConfigError):
-                load_settings()
+                load_settings(dotenv_path=Path("nonexistent.env"))
 
     def test_redacts_groq_and_gemini_key_patterns(self) -> None:
         flt = SecretRedactionFilter()
@@ -215,7 +217,9 @@ class TestToolRegistryAndOrchestrator(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(tool_msgs), 1)
         payload = json.loads(tool_msgs[0].content)
         self.assertTrue(payload["ok"])
-        self.assertEqual(payload["result"]["phase"], 2)
+        from discord_lab import __phase__
+
+        self.assertEqual(payload["result"]["phase"], __phase__)
 
     async def test_orchestrator_retries_without_tools_on_http_400(self) -> None:
         registry = ToolRegistry()

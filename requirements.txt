@@ -1,4 +1,7 @@
-# Discord Lab - Phase 1 Dependencies
+# Discord Lab - Dependencies (Phases 1-3)
 discord.py>=2.4.0,<3.0.0
 httpx>=0.27.0,<1.0.0
 python-dotenv>=1.0.0,<2.0.0
+sympy>=1.13.0,<2.0.0
+numpy>=2.0.0,<3.0.0
+matplotlib>=3.9.0,<4.0.0
