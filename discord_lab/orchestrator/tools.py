@@ -97,10 +97,18 @@ class ToolRegistry:
         """Return all registered tool definitions."""
         return tuple(self._tools.values())
 
-    def openai_schemas(self, context: ToolContext | None = None) -> list[dict[str, Any]]:
-        """Return OpenAI tool schemas permitted for the given context."""
+    def openai_schemas(
+        self,
+        context: ToolContext | None = None,
+        *,
+        categories: Iterable[str] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Return OpenAI tool schemas permitted for the given context and categories."""
+        allowed_cats = {c.lower() for c in categories} if categories is not None else None
         schemas: list[dict[str, Any]] = []
         for tool in self._tools.values():
+            if allowed_cats is not None and tool.category.lower() not in allowed_cats:
+                continue
             if (
                 tool.required_permission
                 and context is not None

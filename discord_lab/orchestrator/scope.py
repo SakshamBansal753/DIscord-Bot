@@ -26,9 +26,9 @@ _IN_SCOPE_RE = re.compile(
     r"discord|server|channel|role|mod|moderation|onboarding|rule|rules|summary|summarize|"
     r"meeting|voice|transcript|action\s+item|"
     r"game|gaming|fps|rpg|mmo|steam|playstation|xbox|nintendo|gpu|loadout|build|"
-    r"strategy|boss|level|pc\s+spec|"
+    r"strategy|boss|level|pc\s+spec|patch|meta|tier\s+list|dlc|release\s+date|nerf|buff|"
     r"stock|stocks|share|shares|equity|ticker|etf|dividend|p/e|valuation|balance\s+sheet|"
-    r"earnings|revenue|market\s+cap|bullish|bearish|portfolio|finance|financial|"
+    r"earnings|revenue|market\s+cap|bullish|bearish|portfolio|finance|financial|nasdaq|nyse|s&p|nifty|sensex|"
     r"utc|time|date|help|ping|discord\s+lab|capable|capabilities|commands?"
     r")\b",
     re.IGNORECASE,
@@ -94,3 +94,44 @@ def check_prompt_scope(prompt: str) -> ScopeDecision:
             )
 
     return ScopeDecision(allowed=True)
+
+
+_MATH_HINT_RE = re.compile(
+    r"\b(math|calculate|compute|solve|equation|algebra|calculus|derivative|differentiate|"
+    r"integral|integrate|limit|taylor|series|matrix|matrices|determinant|eigenvalue|"
+    r"inverse|rref|probability|statistics|mean|median|std|variance|binomial|normal|"
+    r"convert|unit|celsius|fahrenheit|kelvin|km|miles|plot|graph|factorial|sin|cos|tan|sqrt)\b"
+    r"|(\d+\s*[\+\-\*/\^=]\s*\d+)",
+    re.IGNORECASE,
+)
+_GAMING_HINT_RE = re.compile(
+    r"\b(game|games|gaming|fps|rpg|mmo|steam|playstation|ps5|xbox|nintendo|switch|gpu|"
+    r"loadout|build|strategy|boss|pc\s+spec|patch|meta|tier\s+list|dlc|nerf|buff|deal|deals)\b",
+    re.IGNORECASE,
+)
+_FINANCE_HINT_RE = re.compile(
+    r"\b(stock|stocks|share|shares|equity|ticker|etf|dividend|p/e|valuation|balance\s+sheet|"
+    r"earnings|revenue|market\s+cap|bullish|bearish|portfolio|finance|financial|"
+    r"cagr|watchlist|nasdaq|nyse|s&p|nifty|sensex)\b",
+    re.IGNORECASE,
+)
+
+
+def infer_tool_categories(prompt: str) -> tuple[str, ...]:
+    """Select relevant tool categories for a prompt to minimize LLM token overhead."""
+    cats: list[str] = ["utility", "general", "rag"]
+    matched_domain = False
+    if _MATH_HINT_RE.search(prompt):
+        cats.append("math")
+        matched_domain = True
+    if _GAMING_HINT_RE.search(prompt):
+        cats.append("gaming")
+        matched_domain = True
+    if _FINANCE_HINT_RE.search(prompt):
+        cats.append("finance")
+        matched_domain = True
+
+    if not matched_domain:
+        # Include math/gaming/finance only when prompt is ambiguous.
+        return ("utility", "general", "rag", "math", "gaming", "finance")
+    return tuple(cats)

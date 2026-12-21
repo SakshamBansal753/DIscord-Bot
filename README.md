@@ -2,7 +2,7 @@
 
 **Discord Lab** is a modular, AI-powered assistant built to operate natively inside Discord. It combines conversational AI, deterministic tool routing, and upcoming specialized domain engines (SymPy/NumPy mathematics, server-isolated memory, gaming intelligence, financial research, and consent-based voice transcription & meeting notes) behind Discord slash commands.
 
-> **Current Version:** `0.3.0` (**Phase 3 Complete** — Deterministic SymPy/NumPy Mathematics & Application Scope Guard)
+> **Current Version:** `0.5.0` (**Phase 6 Complete** — Stock & Financial Intelligence Module `/stock`)
 
 ---
 
@@ -271,10 +271,10 @@ Current suite coverage (**21 tests** across `tests/test_phase1.py` and `tests/te
 - [x] **Phase 1:** Project structure, environment configuration, secret-redacting logging, LLM provider abstraction, Discord bot initialization, and `/ask`, `/ping`, `/help`
 - [x] **Phase 2:** AI orchestrator (`AIOrchestrator`), `ToolRegistry`, built-in starter tools, and multi-provider `FallbackLLMProvider`
 - [x] **Phase 3:** Mathematics module (`/math` + `math_*` tools — SymPy symbolic algebra & calculus, NumPy linear algebra & stats, unit conversions, Matplotlib graphing, plus `ScopeGuard` for domain-only responses)
-- [ ] **Phase 4:** Conversation memory & PostgreSQL persistence (server-isolated context, configurable history, retention & deletion controls)
-- [ ] **Phase 5:** Gaming assistant (`/game` — budget/hardware/platform recommendations, comparisons, mechanics, builds & loadouts)
-- [ ] **Phase 6:** Stock & financial intelligence (`/stock` — real market data with timestamps/freshness, ratios, historical trends, watchlists, risk analysis)
+- [x] **Phase 5:** Gaming assistant (`/game recommend|compare|guide|deals` + `gaming_*` orchestrator tools backed by live Steam Store, FreeToGame, and CheapShark APIs)
+- [x] **Phase 6:** Stock & financial intelligence (`/stock price|research|compare|history|news|calc|watchlist` — `yfinance` market data with timestamps/freshness, ratios, NumPy return/volatility/drawdown, Matplotlib charts, server-isolated watchlists, and compliance separation of facts/analysis/risk)
 - [ ] **Phase 7:** Voice conversation assistant (`/meeting`, `/summary` — explicit participant notice & consent, Whisper-compatible transcription, speaker attribution where feasible, action items, stop-immediately & retention controls)
 - [ ] **Phase 8:** Permissions, rate limiting (`/settings`), prompt-injection hardening, and expanded security test suite
+- [ ] **Phase 4 (Scheduled Last per Roadmap Order):** Conversation memory & PostgreSQL persistence (server-isolated context, configurable history, retention & deletion controls)
 - [ ] **Phase 9:** Production deployment guide, observability, and maintenance documentation
 - [ ] **Future Milestone:** Custom self-trained AI model backend (non-pretrained) integrated via `LLMProvider`

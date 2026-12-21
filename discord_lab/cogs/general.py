@@ -43,13 +43,15 @@ class GeneralCog(commands.Cog):
             value=(
                 "`/ask <prompt> [private]` — Ask Discord Lab (domain-scoped + tool routing).\n"
                 "`/math eval|algebra|system|calculus|matrix|stats|convert|plot` — Deterministic Python math.\n"
+                "`/game recommend|compare|guide|deals` — Gaming assistant & live Steam/deal lookups.\n"
+                "`/stock price|research|compare|history|news|calc|watchlist` — Stock & financial research.\n"
                 "`/ping` — Check bot latency, model, and fallback status.\n"
                 "`/help` — Show this command overview."
             ),
             inline=False,
         )
         embed.add_field(
-            name="Active Engines (Phase 3)",
+            name="Active Engines (Phase 6)",
             value=(
                 f"Registered tools: {tool_names}\n"
                 f"Fallback LLM providers configured: **{fallback_count}**"
@@ -59,8 +61,8 @@ class GeneralCog(commands.Cog):
         embed.add_field(
             name="Upcoming Modules",
             value=(
-                "Server-Isolated Memory (Phase 4) • Gaming Assistant (Phase 5) • "
-                "Stock Intelligence (Phase 6) • Consent-Based Voice Notes (Phase 7)"
+                "Consent-Based Voice Notes (Phase 7) • Permissions & Security Hardening (Phase 8) • "
+                "Server-Isolated Memory (Deferred to End)"
             ),
             inline=False,
         )

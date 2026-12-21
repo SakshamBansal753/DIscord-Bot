@@ -133,6 +133,8 @@ class Settings:
     llm_temperature: float
     log_level: str
     llm_fallbacks: tuple[LLMProviderConfig, ...] = ()
+    google_cse_api_key: str = ""
+    google_cse_cx: str = ""
 
     def llm_providers(self) -> tuple[LLMProviderConfig, ...]:
         """Return primary provider followed by any configured fallback providers."""
@@ -147,7 +149,8 @@ class Settings:
     def secret_values(self) -> tuple[str, ...]:
         """Return sensitive strings that must never appear in logs."""
         fallback_keys = tuple(fb.api_key for fb in self.llm_fallbacks)
-        return (self.discord_token, self.llm_api_key, *fallback_keys)
+        extras = (self.google_cse_api_key,) if self.google_cse_api_key else ()
+        return (self.discord_token, self.llm_api_key, *fallback_keys, *extras)
 
 
 def _load_fallback_providers() -> tuple[LLMProviderConfig, ...]:
@@ -253,4 +256,6 @@ def load_settings(dotenv_path: Path | None = None) -> Settings:
         ),
         log_level=log_level,
         llm_fallbacks=_load_fallback_providers(),
+        google_cse_api_key=os.getenv("GOOGLE_CSE_API_KEY", "").strip(),
+        google_cse_cx=os.getenv("GOOGLE_CSE_CX", "").strip(),
     )
