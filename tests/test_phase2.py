@@ -238,6 +238,26 @@ class TestToolRegistryAndOrchestrator(unittest.IsolatedAsyncioTestCase):
         self.assertIsNotNone(fake_llm.calls[0]["tools"])
         self.assertIsNone(fake_llm.calls[1]["tools"])
 
+    async def test_category_filtering_limits_sent_tool_schemas(self) -> None:
+        from discord_lab.modules.math_assistant.tools import register_math_tools
+
+        registry = ToolRegistry()
+        register_builtin_tools(registry)
+        register_math_tools(registry)
+
+        fake_llm = _FakeLLMProvider(
+            [LLMResponse(content="Done", model="m", provider_name="fake")]
+        )
+        orchestrator = AIOrchestrator(llm_provider=fake_llm, tool_registry=registry)
+        await orchestrator.run(
+            "Check time",
+            context=self._ctx(),
+            tool_categories=("utility",),
+        )
+        sent_tools = fake_llm.calls[0]["tools"]
+        sent_names = {t["function"]["name"] for t in sent_tools}
+        self.assertEqual(sent_names, {"get_current_utc_time", "get_discord_lab_info"})
+
 
 @unittest.skipUnless(HAS_HTTPX, "httpx not installed yet")
 class TestOpenAICompatToolParsing(unittest.IsolatedAsyncioTestCase):

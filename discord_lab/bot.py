@@ -10,12 +10,19 @@ from discord.ext import commands
 
 from discord_lab.config import Settings
 from discord_lab.llm.base import LLMProvider
+from discord_lab.modules.finance import (
+    FinanceDataClient,
+    WatchlistStore,
+    register_finance_tools,
+)
+from discord_lab.modules.gaming import GamingAPIClient, register_gaming_tools
 from discord_lab.modules.math_assistant.tools import register_math_tools
 from discord_lab.orchestrator import (
     AIOrchestrator,
     ToolRegistry,
     register_builtin_tools,
 )
+from discord_lab.rag import WebRAGRetriever, register_rag_tools
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +30,8 @@ INITIAL_COGS = (
     "discord_lab.cogs.ask",
     "discord_lab.cogs.general",
     "discord_lab.cogs.math",
+    "discord_lab.cogs.game",
+    "discord_lab.cogs.stock",
 )
 
 
@@ -34,6 +43,10 @@ class DiscordLabBot(commands.Bot):
         settings: Settings,
         llm_provider: LLMProvider,
         *,
+        gaming_client: GamingAPIClient | None = None,
+        finance_client: FinanceDataClient | None = None,
+        watchlist_store: WatchlistStore | None = None,
+        rag_retriever: WebRAGRetriever | None = None,
         tool_registry: ToolRegistry | None = None,
         orchestrator: AIOrchestrator | None = None,
     ) -> None:
@@ -47,11 +60,21 @@ class DiscordLabBot(commands.Bot):
         )
         self.settings = settings
         self.llm_provider = llm_provider
+        self.gaming_client = gaming_client or GamingAPIClient()
+        self.finance_client = finance_client or FinanceDataClient()
+        self.watchlist_store = watchlist_store or WatchlistStore()
+        self.rag_retriever = rag_retriever or WebRAGRetriever(
+            google_cse_api_key=settings.google_cse_api_key,
+            google_cse_cx=settings.google_cse_cx,
+        )
 
         if tool_registry is None:
             tool_registry = ToolRegistry()
             register_builtin_tools(tool_registry)
             register_math_tools(tool_registry)
+            register_gaming_tools(tool_registry, self.gaming_client)
+            register_finance_tools(tool_registry, self.finance_client, self.watchlist_store)
+            register_rag_tools(tool_registry, self.rag_retriever)
         self.tool_registry = tool_registry
 
         self.orchestrator = orchestrator or AIOrchestrator(
@@ -105,5 +128,8 @@ class DiscordLabBot(commands.Bot):
 
     async def close(self) -> None:
         """Close external clients cleanly when shutting down."""
+        await self.rag_retriever.close()
+        await self.watchlist_store.close()
+        await self.gaming_client.close()
         await self.llm_provider.close()
         await super().close()

@@ -131,6 +131,24 @@ class TestTextHelpers(unittest.TestCase):
             self.assertLessEqual(len(chunk), 300)
             self.assertEqual(chunk.count("```") % 2, 0)
 
+    def test_format_for_discord_converts_markdown_tables_to_cards(self) -> None:
+        from discord_lab.utils.text import format_for_discord
+
+        raw = (
+            "Live Steam data\n\n"
+            "| Game | Price | Discount | Metacritic |\n"
+            "|------|-------|----------|------------|\n"
+            "| **Phantom Blade Zero** | $59.99 | 0% | 88 |\n"
+            "| **Black Myth: Wukong** | $41.99 | 30% | – |\n"
+        )
+        formatted = format_for_discord(raw)
+        self.assertNotIn("|------|", formatted)
+        self.assertIn("**1.** **Phantom Blade Zero**", formatted)
+        self.assertIn("• **Price:** $59.99", formatted)
+        self.assertIn("• **Metacritic:** 88", formatted)
+        self.assertIn("**2.** **Black Myth: Wukong**", formatted)
+        self.assertNotIn("• **Metacritic:** –", formatted)
+
 
 @unittest.skipUnless(HAS_HTTPX, "httpx not installed yet")
 class TestOpenAICompatibleProvider(unittest.IsolatedAsyncioTestCase):

@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import re
+
 DISCORD_MESSAGE_LIMIT = 2000
 MAX_PROMPT_LENGTH = 2000
+
+_SEPARATOR_CELL_RE = re.compile(r"^:?-{2,}:?$")
 
 
 def sanitize_user_prompt(prompt: str, max_length: int = MAX_PROMPT_LENGTH) -> str:
@@ -19,15 +23,94 @@ def sanitize_user_prompt(prompt: str, max_length: int = MAX_PROMPT_LENGTH) -> st
     return cleaned
 
 
+def _split_table_row(line: str) -> list[str] | None:
+    stripped = line.strip()
+    if "|" not in stripped:
+        return None
+    if stripped.startswith("|"):
+        stripped = stripped[1:]
+    if stripped.endswith("|"):
+        stripped = stripped[:-1]
+    cells = [cell.strip() for cell in stripped.split("|")]
+    return cells if len(cells) >= 2 else None
+
+
+def _is_separator_row(line: str, expected_cols: int | None = None) -> bool:
+    cells = _split_table_row(line)
+    if not cells:
+        return False
+    if expected_cols is not None and len(cells) != expected_cols:
+        return False
+    return all(_SEPARATOR_CELL_RE.match(cell.replace(" ", "")) for cell in cells)
+
+
+def _format_table_block(headers: list[str], rows: list[list[str]]) -> list[str]:
+    """Convert a parsed Markdown table into clean Discord bullet cards."""
+    clean_headers = [h.strip("*` ") for h in headers]
+    out: list[str] = []
+
+    for row_idx, row in enumerate(rows, start=1):
+        padded = row + [""] * max(0, len(clean_headers) - len(row))
+        title = padded[0].strip() or f"Item {row_idx}"
+        out.append(f"**{row_idx}. {title}**" if not title.startswith("**") else f"**{row_idx}.** {title}")
+        for col_name, value in zip(clean_headers[1:], padded[1:]):
+            val = value.strip()
+            if not val or val in {"-", "—", "–", "N/A"}:
+                continue
+            label = col_name or "Detail"
+            out.append(f"• **{label}:** {val}")
+        out.append("")
+
+    if out and out[-1] == "":
+        out.pop()
+    return out
+
+
+def format_for_discord(text: str) -> str:
+    """Convert Markdown pipe tables into Discord-friendly bullet cards (outside code blocks)."""
+    lines = text.splitlines()
+    result: list[str] = []
+    in_code_block = False
+    i = 0
+
+    while i < len(lines):
+        line = lines[i]
+        if line.strip().startswith("```"):
+            in_code_block = not in_code_block
+            result.append(line)
+            i += 1
+            continue
+
+        if not in_code_block and i + 1 < len(lines):
+            headers = _split_table_row(line)
+            if headers and _is_separator_row(lines[i + 1], len(headers)):
+                i += 2
+                rows: list[list[str]] = []
+                while i < len(lines):
+                    row_cells = _split_table_row(lines[i])
+                    if row_cells is None or _is_separator_row(lines[i]):
+                        break
+                    rows.append(row_cells)
+                    i += 1
+                if rows:
+                    result.extend(_format_table_block(headers, rows))
+                continue
+
+        result.append(line)
+        i += 1
+
+    return "\n".join(result)
+
+
 def split_discord_message(
     text: str,
     max_len: int = DISCORD_MESSAGE_LIMIT,
 ) -> list[str]:
-    """Split text into chunks within Discord's character limit, preserving code fences."""
+    """Format for Discord and split text into chunks within Discord's character limit."""
     if max_len < 50:
         raise ValueError("max_len must be at least 50 characters.")
 
-    normalized = text.strip()
+    normalized = format_for_discord(text).strip()
     if not normalized:
         return ["(No response generated.)"]
     if len(normalized) <= max_len:

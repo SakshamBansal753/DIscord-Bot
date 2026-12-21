@@ -6,6 +6,7 @@ from discord_lab.orchestrator.scope import (
     SCOPE_REFUSAL_MESSAGE,
     ScopeDecision,
     check_prompt_scope,
+    infer_tool_categories,
 )
 from discord_lab.orchestrator.tools import (
     ToolContext,
@@ -24,5 +25,6 @@ __all__ = [
     "ToolRegistry",
     "ToolResult",
     "check_prompt_scope",
+    "infer_tool_categories",
     "register_builtin_tools",
 ]
